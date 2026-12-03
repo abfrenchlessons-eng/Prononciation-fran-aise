@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prononciation &amp; Syllabes FLE — Relations Internationales (A2.1 → A2.2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            diplomacy: {
+              50: '#f0f4fa',
+              100: '#dce6f5',
+              500: '#1e4b8a',
+              600: '#173b6e',
+              700: '#112c54',
+              800: '#0c1f3d',
+            },
+            amberGold: {
+              50: '#fef9ec',
+              100: '#fdf0cf',
+              500: '#c98a1e',
+              600: '#a66f14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Animations légères pour l'écoute et la reconnaissance vocale */
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.88; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.4s ease-in-out infinite;
+    }
+    .syllable-pill {
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .syllable-pill:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- En-tête compact et clair pour mobile -->
+  <header class="bg-diplomacy-700 text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amberGold-100 bg-diplomacy-800/80 px-2.5 py-1 rounded-full mb-1.5">
+            <span>FLE · A2.1 → A2.2</span>
+            <span>·</span>
+            <span>Relations Internationales</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold leading-snug">
+            Prononciation &amp; Syllabes — Diplomatie
+          </h1>
+          <p class="text-xs sm:text-sm text-diplomacy-100 mt-0.5">
+            Écoutez, décomposez en syllabes et répétez à voix haute (routine de 5 min sur mobile).
+          </p>
+        </div>
+
+        <!-- Bouton réinitialisation progression -->
+        <button
+          id="resetProgressBtn"
+          type="button"
+          class="shrink-0 text-xs font-medium bg-diplomacy-600 hover:bg-diplomacy-500 active:bg-diplomacy-800 text-white border border-diplomacy-500/50 px-3 py-2 rounded-xl transition cursor-pointer"
+          title="Réinitialiser la progression"
+        >
+          Réinitialiser
+        </button>
+      </div>
+
+      <!-- Barre de progression de la session -->
+      <div class="mt-3 pt-2.5 border-t border-diplomacy-600/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+          <div class="flex items-center gap-3">
+            <span id="validatedCounter" class="font-semibold text-white">
+              0 / 12 mots validés
+            </span>
+            <span id="practicedCounter" class="text-diplomacy-100">
+              0 écoutés/tentés
+            </span>
+          </div>
+          <span id="sessionTip" class="text-amberGold-100 font-medium">
+            Objectif : 5 min · 1 mot à la fois
+          </span>
+        </div>
+        <div class="w-full bg-diplomacy-800 rounded-full h-2.5 overflow-hidden">
+          <div
+            id="progressBarFill"
+            class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300"
+            style="width: 0%;"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 space-y-4">
+
+    <!-- Bandeau de réglage global de vitesse d'écoute -->
+    <section aria-label="Réglage de la vitesse de prononciation" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="text-xs sm:text-sm text-slate-600">
+        <span class="font-semibold text-slate-800">Astuce :</span> touchez un mot ou une syllabe pour l'entendre, puis répétez à voix haute.
+      </div>
+      <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto shrink-0" role="group" aria-label="Vitesse de lecture">
+        <button
+          id="speedNormalBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-diplomacy-600 text-white shadow-xs transition cursor-pointer"
+        >
+          Vitesse normale
+        </button>
+        <button
+          id="speedSlowBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer"
+        >
+          Lent (0.65×)
+        </button>
+      </div>
+    </section>
+
+    <!-- Message d'information non bloquant (remplace alert/confirm) -->
+    <div id="statusBanner" class="hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium" role="status"></div>
+
+    <!-- Carte active d'entraînement (focus mobile : 1 mot mis en avant + navigation rapide) -->
+    <section id="activeWordSection" aria-label="Mot sélectionné pour l'entraînement" class="bg-white border-2 border-diplomacy-500/30 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span id="wordIndexBadge" class="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-diplomacy-50 text-diplomacy-700">
+          Mot 1 / 12
+        </span>
+        <span id="wordValidatedBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+          ✓ Validé
+        </span>
+      </div>
+
+      <!-- Illustration SVG + Mot + Traduction LT -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b border-slate-100">
+        <div id="activeSvgContainer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-diplomacy-50 border border-diplomacy-100 flex items-center justify-center shrink-0 p-2">
+          <!-- SVG inséré dynamiquement -->
+        </div>
+
+        <div class="text-center sm:text-left flex-1 min-w-0">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <button
+              id="activeWordSpeakBtn"
+              type="button"
+              class="text-2xl sm:text-3xl font-extrabold text-diplomacy-800 hover:text-diplomacy-600 active:scale-[0.99] transition text-left cursor-pointer"
+              title="Cliquer pour écouter le mot"
+            >
+              <span id="activeWordText">ambassade</span>
+            </button>
+            <button
+              id="listenWordIconBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-diplomacy-600 hover:bg-diplomacy-700 active:bg-diplomacy-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+              aria-label="Écouter le mot complet"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <span>Écouter</span>
+            </button>
+          </div>
+
+          <p id="activeTranslationLt" class="text-base sm:text-lg font-semibold text-amberGold-600 mt-1">
+            LT : ambasada
+          </p>
+          <p id="activePhoneticHint" class="text-xs sm:text-sm text-slate-500 mt-1">
+            Repère : voyelle nasale « an » et « a » final clair.
+          </p>
+        </div>
+      </div>
+
+      <!-- Découpage en syllabes cliquables -->
+      <div class="py-4 border-b border-slate-100">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600">
+            Découpage en syllabes (cliquez sur une syllabe)
+          </h2>
+          <button
+            id="playAllSyllablesBtn"
+            type="button"
+            class="text-xs font-semibold text-diplomacy-700 hover:text-diplomacy-800 bg-diplomacy-50 hover:bg-diplomacy-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+          >
+            Syllabe par syllabe
+          </button>
+        </div>
+        <div id="syllablesContainer" class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <!-- Boutons de syllabes générés en JS -->
+        </div>
+      </div>
+
+      <!-- Zone de répétition à voix haute & validation -->
+      <div class="pt-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button
+            id="micRepeatBtn"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm sm:text-base font-bold shadow-xs transition cursor-pointer"
+          >
+            <svg id="micIconSvg" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+            <span id="micBtnLabel">Répéter à voix haute (Micro)</span>
+          </button>
+
+          <button
+            id="manualValidateBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 border border-slate-300 text-sm font-semibold transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Valider la répétition</span>
+          </button>
+        </div>
+
+        <!-- Retour visuel de reconnaissance / validation -->
+        <div id="feedbackBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700">
+          <div id="feedbackTitle" class="font-bold text-slate-800">
+            Prêt pour l'entraînement
+          </div>
+          <p id="feedbackDetail" class="mt-1 text-slate-600">
+            Écoutez le mot, cliquez sur le micro pour répéter à voix haute ou utilisez « Valider la répétition » si votre micro est désactivé.
+          </p>
+          <p id="heardTranscriptLine" class="hidden mt-1.5 text-xs font-medium text-diplomacy-700"></p>
+        </div>
+
+        <!-- Navigation Précédent / Suivant -->
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button
+            id="prevWordBtn"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-semibold transition cursor-pointer"
+          >
+            <span>← Précédent</span>
+          </button>
+          <button
+            id="nextWordBtn"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-diplomacy-600 hover:bg-diplomacy-700 active:bg-diplomacy-800 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            <span>Suivant →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grille de sélection rapide des 12 mots -->
+    <section aria-label="Liste des mots de vocabulaire diplomatique" class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm sm:text-base font-bold text-slate-800">
+          Vocabulaire Relations Internationales (A2.1 → A2.2)
+        </h2>
+        <span class="text-xs text-slate-500">12 expressions</span>
+      </div>
+
+      <div id="wordCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Cartes générées dynamiquement en JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-3xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-500">
+    Cours FLE · Ministère des Affaires étrangères de Lituanie (A2.1 → A2.2) · Entraînement rapide sur mobile
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DONNÉES DE VOCABULAIRE (12 mots/expressions FR <-> LT + syllabes + SVG)
+    // =========================================================================
+    const VOCABULARY_ITEMS = [
+      {
+        id: 'ambassade',
+        word: 'ambassade',
+        spokenText: 'ambassade',
+        syllables: ['am', 'bas', 'sade'],
+        translationLt: 'ambasada',
+        hint: 'Voyelle nasale « am » puis « ba » et « sade » bien articulés.',
+        acceptedVariants: ['ambassade', 'une ambassade', 'l ambassade'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <rect x="10" y="26" width="44" height="28" rx="3" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2.5"/>
+            <path d="M8 26L32 10L56 26H8Z" fill="#1e4b8a" stroke="#173b6e" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="27" y="38" width="10" height="16" rx="1.5" fill="#ffffff" stroke="#1e4b8a" stroke-width="2"/>
+            <rect x="16" y="32" width="6" height="6" rx="1" fill="#ffffff" stroke="#1e4b8a" stroke-width="1.8"/>
+            <rect x="42" y="32" width="6" height="6" rx="1" fill="#ffffff" stroke="#1e4b8a" stroke-width="1.8"/>
+            <line x1="32" y1="4" x2="32" y2="10" stroke="#c98a1e" stroke-width="2.5"/>
+            <rect x="32" y="4" width="10" height="5" rx="1" fill="#c98a1e"/>
+          </svg>
+        `
+      },
+      {
+        id: 'ambassadeur',
+        word: 'ambassadeur',
+        spokenText: 'ambassadeur',
+        syllables: ['am', 'bas', 'sa', 'deur'],
+        translationLt: 'ambasadorius',
+        hint: 'Terminez par le son ouvert « eur » avec un « r » léger en fin de mot.',
+        acceptedVariants: ['ambassadeur', 'un ambassadeur', 'l ambassadeur'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <circle cx="32" cy="19" r="9" fill="#fde68a" stroke="#1e4b8a" stroke-width="2.5"/>
+            <path d="M16 52C16 41 22.5 34 32 34C41.5 34 48 41 48 52" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M28 34L32 43L36 34" fill="#c98a1e" stroke="#173b6e" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="47" cy="15" r="5" fill="#c98a1e"/>
+          </svg>
+        `
+      },
+      {
+        id: 'diplomatie',
+        word: 'diplomatie',
+        spokenText: 'diplomatie',
+        syllables: ['di', 'plo', 'ma', 'tie'],
+        translationLt: 'diplomatija',
+        hint: 'Quatre syllabes nettes : « tie » se prononce [ti].',
+        acceptedVariants: ['diplomatie', 'la diplomatie'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="20" fill="#e0f2fe" stroke="#1e4b8a" stroke-width="2.5"/>
+            <ellipse cx="32" cy="32" rx="10" ry="20" stroke="#1e4b8a" stroke-width="2"/>
+            <line x1="12" y1="32" x2="52" y2="32" stroke="#1e4b8a" stroke-width="2"/>
+            <path d="M16 20C21 23 43 23 48 20" stroke="#c98a1e" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16 44C21 41 43 41 48 44" stroke="#c98a1e" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'negocier',
+        word: 'négocier',
+        spokenText: 'négocier',
+        syllables: ['né', 'go', 'cier'],
+        translationLt: 'derėtis',
+        hint: 'La finale « -ier » se prononce [je] (comme « ié »).',
+        acceptedVariants: ['négocier', 'negocier'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <path d="M10 34L22 24L32 32L42 24L54 34" stroke="#1e4b8a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 39L28 48L36 41L46 48" stroke="#c98a1e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14" cy="20" r="4" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2"/>
+            <circle cx="50" cy="20" r="4" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2"/>
+          </svg>
+        `
+      },
+      {
+        id: 'cooperation',
+        word: 'coopération',
+        spokenText: 'coopération',
+        syllables: ['co', 'op', 'é', 'ra', 'tion'],
+        translationLt: 'bendradarbiavimas',
+        hint: 'On prononce les deux « o » (« co-op ») et la finale nasale « tion » [sjɔ̃].',
+        acceptedVariants: ['coopération', 'cooperation', 'la coopération'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <circle cx="20" cy="22" r="7" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2.3"/>
+            <circle cx="44" cy="22" r="7" fill="#fef08a" stroke="#c98a1e" stroke-width="2.3"/>
+            <path d="M10 48C10 40 15 35 22 35C26 35 29 37 31 39" stroke="#1e4b8a" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M54 48C54 40 49 35 42 35C38 35 35 37 33 39" stroke="#c98a1e" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M25 45L32 51L39 45" stroke="#1e4b8a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'accord',
+        word: 'accord',
+        spokenText: 'accord',
+        syllables: ['ac', 'cord'],
+        translationLt: 'susitarimas',
+        hint: 'Le « d » final est muet : on entend le son [ɔʁ] à la fin.',
+        acceptedVariants: ['accord', 'un accord', 'l accord'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <rect x="14" y="10" width="36" height="44" rx="4" fill="#ffffff" stroke="#1e4b8a" stroke-width="2.5"/>
+            <line x1="21" y1="21" x2="43" y2="21" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="21" y1="29" x2="39" y2="29" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M22 41L28 47L43 33" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'traite',
+        word: 'traité',
+        spokenText: 'traité',
+        syllables: ['trai', 'té'],
+        translationLt: 'sutartis',
+        hint: 'Deux syllabes : « trai » [tʁɛ] + « té » [te] avec accent aigu fermé.',
+        acceptedVariants: ['traité', 'traite', 'un traité'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <path d="M16 12H40L48 20V52H16V12Z" fill="#fef9ec" stroke="#1e4b8a" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M40 12V20H48" stroke="#1e4b8a" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="27" cy="40" r="6" fill="#c98a1e" stroke="#173b6e" stroke-width="2"/>
+            <path d="M24 46L22 54L27 51L32 54L30 46" fill="#c98a1e"/>
+          </svg>
+        `
+      },
+      {
+        id: 'frontiere',
+        word: 'frontière',
+        spokenText: 'frontière',
+        syllables: ['fron', 'tière'],
+        translationLt: 'siena',
+        hint: 'Voyelle nasale « fron » + « tière » avec un « è » ouvert.',
+        acceptedVariants: ['frontière', 'frontiere', 'la frontière'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <rect x="10" y="14" width="20" height="36" rx="3" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2"/>
+            <rect x="34" y="14" width="20" height="36" rx="3" fill="#fef08a" stroke="#c98a1e" stroke-width="2"/>
+            <line x1="32" y1="8" x2="32" y2="56" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'reunion',
+        word: 'réunion',
+        spokenText: 'réunion',
+        syllables: ['ré', 'u', 'nion'],
+        translationLt: 'susitikimas',
+        hint: 'Distinguez bien « u » [y] (lèvres arrondies) et la nasale finale « ion » [jɔ̃].',
+        acceptedVariants: ['réunion', 'reunion', 'une réunion'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <ellipse cx="32" cy="36" rx="18" ry="10" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2.5"/>
+            <circle cx="18" cy="21" r="5" fill="#1e4b8a"/>
+            <circle cx="32" cy="17" r="5" fill="#c98a1e"/>
+            <circle cx="46" cy="21" r="5" fill="#1e4b8a"/>
+          </svg>
+        `
+      },
+      {
+        id: 'securite',
+        word: 'sécurité',
+        spokenText: 'sécurité',
+        syllables: ['sé', 'cu', 'ri', 'té'],
+        translationLt: 'saugumas',
+        hint: 'Quatre syllabes claires : « cu » se prononce [ky] (distinct de « cou »).',
+        acceptedVariants: ['sécurité', 'securite', 'la sécurité'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <path d="M32 10L50 17V31C50 43 42.5 51.5 32 55C21.5 51.5 14 43 14 31V17L32 10Z" fill="#dbeafe" stroke="#1e4b8a" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M24 32L30 38L41 27" stroke="#1e4b8a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 'ministere',
+        word: 'ministère',
+        spokenText: 'ministère',
+        syllables: ['mi', 'nis', 'tère'],
+        translationLt: 'ministerija',
+        hint: 'Trois syllabes : « mi - nis - tère » avec un « è » ouvert sur la dernière syllabe.',
+        acceptedVariants: ['ministère', 'ministere', 'le ministère'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <rect x="12" y="24" width="40" height="30" rx="2" fill="#f1f5f9" stroke="#1e4b8a" stroke-width="2.5"/>
+            <path d="M10 24L32 12L54 24H10Z" fill="#1e4b8a"/>
+            <line x1="20" y1="28" x2="20" y2="50" stroke="#1e4b8a" stroke-width="2.5"/>
+            <line x1="32" y1="28" x2="32" y2="50" stroke="#1e4b8a" stroke-width="2.5"/>
+            <line x1="44" y1="28" x2="44" y2="50" stroke="#1e4b8a" stroke-width="2.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 'souverainete',
+        word: 'souveraineté',
+        spokenText: 'souveraineté',
+        syllables: ['sou', 've', 'rai', 'ne', 'té'],
+        translationLt: 'suverenitetas',
+        hint: 'Commence par « sou » [su] (lèvres en avant) et finit par « té » [te].',
+        acceptedVariants: ['souveraineté', 'souverainete', 'la souveraineté'],
+        svg: `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none" aria-hidden="true">
+            <path d="M12 44L16 22L27 32L32 18L37 32L48 22L52 44H12Z" fill="#fde68a" stroke="#1e4b8a" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="12" y="46" width="40" height="6" rx="2" fill="#1e4b8a"/>
+          </svg>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 2. ÉTAT DE L'APPLICATION ET PERSISTANCE LÉGÈRE
+    // =========================================================================
+    const STORAGE_KEY = 'coursdefle_prononciation_ri_v1';
+
+    let state = {
+      selectedIndex: 0,
+      slowMode: false,
+      validatedIds: [],
+      practicedIds: [],
+      activeSyllableIndex: null,
+      isListening: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.validatedIds)) state.validatedIds = parsed.validatedIds;
+          if (Array.isArray(parsed.practicedIds)) state.practicedIds = parsed.practicedIds;
+          if (typeof parsed.selectedIndex === 'number' && parsed.selectedIndex >= 0 && parsed.selectedIndex < VOCABULARY_ITEMS.length) {
+            state.selectedIndex = parsed.selectedIndex;
+          }
+          if (typeof parsed.slowMode === 'boolean') state.slowMode = parsed.slowMode;
+        }
+      } catch (err) {
+        // Ignorer les erreurs d'accès au stockage local sur certains navigateurs privés
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selectedIndex: state.selectedIndex,
+          slowMode: state.slowMode,
+          validatedIds: state.validatedIds,
+          practicedIds: state.practicedIds
+        }));
+      } catch (err) {
+        // Pas d'alerte bloquante
+      }
+    }
+
+    function markPracticed(id) {
+      if (!state.practicedIds.includes(id)) {
+        state.practicedIds.push(id);
+        saveState();
+        updateProgressUI();
+      }
+    }
+
+    function markValidated(id) {
+      markPracticed(id);
+      if (!state.validatedIds.includes(id)) {
+        state.validatedIds.push(id);
+        saveState();
+        updateProgressUI();
+        renderWordCardsGrid();
+      }
+    }
+
+    function resetProgress() {
+      state.validatedIds = [];
+      state.practicedIds = [];
+      state.selectedIndex = 0;
+      state.activeSyllableIndex = null;
+      saveState();
+      updateProgressUI();
+      renderActiveWord();
+      renderWordCardsGrid();
+      setFeedback('neutral', 'Progression réinitialisée', 'Vous pouvez recommencer votre session de 5 minutes.');
+    }
+
+    // =========================================================================
+    // 3. SYNTHÈSE VOCALE (WEB SPEECH API - fr-FR)
+    // =========================================================================
+    function speakFrench(text, options = {}) {
+      const rate = options.rateOverride || (state.slowMode ? 0.65 : 0.96);
+      const syllableIdx = typeof options.syllableIdx === 'number' ? options.syllableIdx : null;
+
+      if (!('speechSynthesis' in window)) {
+        showStatusBanner('La synthèse vocale (fr-FR) n’est pas disponible sur ce navigateur. Utilisez la répétition et la validation manuelle.', 'amber');
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'fr-FR';
+        utterance.rate = rate;
+
+        // Sélectionner une voix française si disponible
+        const voices = window.speechSynthesis.getVoices();
+        const frVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+        if (frVoice) utterance.voice = frVoice;
+
+        if (syllableIdx !== null) {
+          state.activeSyllableIndex = syllableIdx;
+          renderSyllables();
+        }
+
+        utterance.onend = () => {
+          state.activeSyllableIndex = null;
+          renderSyllables();
+          if (typeof options.onDone === 'function') options.onDone();
+        };
+
+        utterance.onerror = () => {
+          state.activeSyllableIndex = null;
+          renderSyllables();
+          if (typeof options.onDone === 'function') options.onDone();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        state.activeSyllableIndex = null;
+        renderSyllables();
+        showStatusBanner('Impossible de lancer la lecture audio sur cet appareil.', 'amber');
+      }
+    }
+
+    function playSyllablesSequentially(item) {
+      if (!('speechSynthesis' in window)) {
+        showStatusBanner('Synthèse vocale non disponible sur ce navigateur.', 'amber');
+        return;
+      }
+      markPracticed(item.id);
+      renderWordCardsGrid();
+
+      let index = 0;
+      const step = () => {
+        if (index >= item.syllables.length) {
+          state.activeSyllableIndex = null;
+          renderSyllables();
+          return;
+        }
+        const currentSyllable = item.syllables[index];
+        const idxToHighlight = index;
+        index += 1;
+        speakFrench(currentSyllable, {
+          rateOverride: state.slowMode ? 0.62 : 0.82,
+          syllableIdx: idxToHighlight,
+          onDone: () => {
+            setTimeout(step, 220);
+          }
+        });
+      };
+
+      step();
+    }
+
+    // =========================================================================
+    // 4. RECONNAISSANCE VOCALE (RÉPÉTITION À VOIX HAUTE + SECOURS MANUEL)
+    // =========================================================================
+    const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let activeRecognition = null;
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '') // retire accents
+        .replace(/[^a-z0-9\s-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isPronunciationMatch(transcript, item) {
+      const cleanHeard = normalizeText(transcript);
+      if (!cleanHeard) return false;
+
+      const targetBase = normalizeText(item.word);
+      const variants = item.acceptedVariants.map(normalizeText);
+
+      if (variants.includes(cleanHeard)) return true;
+      if (cleanHeard === targetBase) return true;
+
+      // Tolérance sur les mots reconnus dans une courte phrase (ex: "une ambassade" / "ambassade")
+      const wordsHeard = cleanHeard.split(' ');
+      if (wordsHeard.includes(targetBase)) return true;
+
+      // Tolérance légère d'un caractère sur les mots de 6 lettres et plus
+      return variants.some(v => levenshteinDistance(cleanHeard, v) <= (v.length >= 7 ? 1 : 0));
+    }
+
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function startOrStopRepeatLoop() {
+      const currentItem = VOCABULARY_ITEMS[state.selectedIndex];
+      markPracticed(currentItem.id);
+      renderWordCardsGrid();
+
+      if (state.isListening && activeRecognition) {
+        try {
+          activeRecognition.stop();
+        } catch (err) {
+          // Ignorer
+        }
+        state.isListening = false;
+        updateMicButtonUI();
+        return;
+      }
+
+      if (!SpeechRecognitionClass) {
+        setFeedback(
+          'warning',
+          'Micro non pris en charge sur ce navigateur',
+          'Répétez le mot à voix haute en découpant les syllabes, puis cliquez sur « Valider la répétition » pour continuer.'
+        );
+        return;
+      }
+
+      try {
+        const recognition = new SpeechRecognitionClass();
+        activeRecognition = recognition;
+        recognition.lang = 'fr-FR';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 3;
+
+        state.isListening = true;
+        updateMicButtonUI();
+        setFeedback(
+          'listening',
+          'Écoute en cours… Parlez à voix haute',
+          `Prononcez « ${currentItem.word} » (${currentItem.syllables.join(' - ')}) clairement.`
+        );
+
+        recognition.onresult = (event) => {
+          let matched = false;
+          let bestTranscript = '';
+
+          for (let i = 0; i < event.results.length; i++) {
+            const res = event.results[i];
+            for (let j = 0; j < res.length; j++) {
+              const candidate = res[j].transcript || '';
+              if (!bestTranscript) bestTranscript = candidate;
+              if (isPronunciationMatch(candidate, currentItem)) {
+                matched = true;
+                bestTranscript = candidate;
+                break;
+              }
+            }
+            if (matched) break;
+          }
+
+          if (matched) {
+            markValidated(currentItem.id);
+            renderActiveWord();
+            setFeedback(
+              'success',
+              'Correct ! Prononciation validée',
+              `Bien dit : « ${currentItem.word} » (${currentItem.translationLt}). Vous pouvez passer au mot suivant ou réessayer.`,
+              `Entendu : « ${bestTranscript} »`
+            );
+          } else {
+            setFeedback(
+              'retry',
+              'À réessayer — prononcez syllabe par syllabe',
+              `Écoutez le modèle (« ${currentItem.syllables.join(' - ')} ») et répétez, ou utilisez « Valider la répétition ».`,
+              bestTranscript ? `Entendu : « ${bestTranscript} »` : ''
+            );
+          }
+        };
+
+        recognition.onerror = (event) => {
+          state.isListening = false;
+          updateMicButtonUI();
+          const errCode = event && event.error ? event.error : '';
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+            setFeedback(
+              'warning',
+              'Accès au micro refusé ou bloqué',
+              'Autorisez le microphone dans les réglages du navigateur ou cliquez sur « Valider la répétition » après avoir parlé à voix haute.'
+            );
+          } else if (errCode === 'no-speech') {
+            setFeedback(
+              'retry',
+              'Aucune voix détectée',
+              'Approchez le micro et répétez le mot à voix haute, ou cliquez sur « Valider la répétition ».'
+            );
+          } else {
+            setFeedback(
+              'warning',
+              'Reconnaissance vocale interrompue',
+              'Réessayez avec le micro ou cliquez sur « Valider la répétition » pour valider votre lecture.'
+            );
+          }
+        };
+
+        recognition.onend = () => {
+          state.isListening = false;
+          updateMicButtonUI();
+        };
+
+        recognition.start();
+      } catch (err) {
+        state.isListening = false;
+        updateMicButtonUI();
+        setFeedback(
+          'warning',
+          'Impossible d’activer le micro',
+          'Répétez à voix haute puis appuyez sur « Valider la répétition ».'
+        );
+      }
+    }
+
+    function handleManualValidation() {
+      const currentItem = VOCABULARY_ITEMS[state.selectedIndex];
+      markValidated(currentItem.id);
+      renderActiveWord();
+      setFeedback(
+        'success',
+        'Correct ! Répétition validée',
+        `« ${currentItem.word} » (${currentItem.translationLt}) est marqué comme validé dans votre progression.`
+      );
+    }
+
+    // =========================================================================
+    // 5. MISE À JOUR DE L'INTERFACE (UI)
+    // =========================================================================
+    function showStatusBanner(message, tone = 'amber') {
+      const banner = document.getElementById('statusBanner');
+      banner.classList.remove('hidden', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-diplomacy-50', 'border-diplomacy-200', 'text-diplomacy-900');
+      if (tone === 'amber') {
+        banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+      } else {
+        banner.classList.add('bg-diplomacy-50', 'border-diplomacy-200', 'text-diplomacy-900');
+      }
+      banner.textContent = message;
+    }
+
+    function setFeedback(type, title, detail, transcriptText = '') {
+      const box = document.getElementById('feedbackBox');
+      const titleEl = document.getElementById('feedbackTitle');
+      const detailEl = document.getElementById('feedbackDetail');
+      const transcriptEl = document.getElementById('heardTranscriptLine');
+
+      box.className = 'rounded-xl border p-3.5 text-xs sm:text-sm transition';
+      titleEl.className = 'font-bold';
+      detailEl.className = 'mt-1';
+
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-200');
+        titleEl.classList.add('text-emerald-900');
+        detailEl.classList.add('text-emerald-800');
+      } else if (type === 'retry') {
+        box.classList.add('bg-amberGold-50', 'border-amber-200');
+        titleEl.classList.add('text-amber-950');
+        detailEl.classList.add('text-amber-900');
+      } else if (type === 'listening') {
+        box.classList.add('bg-diplomacy-50', 'border-diplomacy-200');
+        titleEl.classList.add('text-diplomacy-800');
+        detailEl.classList.add('text-diplomacy-700');
+      } else if (type === 'warning') {
+        box.classList.add('bg-slate-100', 'border-slate-300');
+        titleEl.classList.add('text-slate-900');
+        detailEl.classList.add('text-slate-700');
+      } else {
+        box.classList.add('bg-slate-50', 'border-slate-200');
+        titleEl.classList.add('text-slate-800');
+        detailEl.classList.add('text-slate-600');
+      }
+
+      titleEl.textContent = title;
+      detailEl.textContent = detail;
+
+      if (transcriptText) {
+        transcriptEl.textContent = transcriptText;
+        transcriptEl.classList.remove('hidden');
+      } else {
+        transcriptEl.textContent = '';
+        transcriptEl.classList.add('hidden');
+      }
+    }
+
+    function updateMicButtonUI() {
+      const btn = document.getElementById('micRepeatBtn');
+      const label = document.getElementById('micBtnLabel');
+      if (state.isListening) {
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'animate-pulse-soft');
+        label.textContent = 'Écoute en cours… (Appuyer pour arrêter)';
+      } else {
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'animate-pulse-soft');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        label.textContent = 'Répéter à voix haute (Micro)';
+      }
+    }
+
+    function updateSpeedButtonsUI() {
+      const normalBtn = document.getElementById('speedNormalBtn');
+      const slowBtn = document.getElementById('speedSlowBtn');
+
+      if (!state.slowMode) {
+        normalBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-diplomacy-600 text-white shadow-xs transition cursor-pointer';
+        slowBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        slowBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-diplomacy-600 text-white shadow-xs transition cursor-pointer';
+        normalBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer';
+      }
+    }
+
+    function updateProgressUI() {
+      const total = VOCABULARY_ITEMS.length;
+      const validatedCount = state.validatedIds.length;
+      const practicedCount = state.practicedIds.length;
+      const pct = Math.round((validatedCount / total) * 100);
+
+      document.getElementById('validatedCounter').textContent = `${validatedCount} / ${total} mots validés`;
+      document.getElementById('practicedCounter').textContent = `${practicedCount} pratiqués`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      const tipEl = document.getElementById('sessionTip');
+      if (validatedCount === total) {
+        tipEl.textContent = 'Session complète · Bravo !';
+      } else if (validatedCount >= 6) {
+        tipEl.textContent = 'Plus de la moitié validée !';
+      } else {
+        tipEl.textContent = 'Objectif : 5 min · 1 mot à la fois';
+      }
+    }
+
+    function renderSyllables() {
+      const item = VOCABULARY_ITEMS[state.selectedIndex];
+      const container = document.getElementById('syllablesContainer');
+      container.innerHTML = '';
+
+      item.syllables.forEach((syl, idx) => {
+        const isHighlighted = state.activeSyllableIndex === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `syllable-pill px-4 py-2.5 rounded-xl border text-base sm:text-lg font-bold cursor-pointer ${
+          isHighlighted
+            ? 'bg-amberGold-500 text-white border-amberGold-600 shadow-xs'
+            : 'bg-diplomacy-50 hover:bg-diplomacy-100 text-diplomacy-800 border-diplomacy-200'
+        }`;
+        btn.textContent = syl;
+        btn.setAttribute('aria-label', `Écouter la syllabe ${syl}`);
+        btn.addEventListener('click', () => {
+          markPracticed(item.id);
+          renderWordCardsGrid();
+          speakFrench(syl, {
+            rateOverride: state.slowMode ? 0.62 : 0.85,
+            syllableIdx: idx
+          });
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderActiveWord() {
+      const item = VOCABULARY_ITEMS[state.selectedIndex];
+      const isValidated = state.validatedIds.includes(item.id);
+
+      document.getElementById('wordIndexBadge').textContent = `Mot ${state.selectedIndex + 1} / ${VOCABULARY_ITEMS.length}`;
+      const validatedBadge = document.getElementById('wordValidatedBadge');
+      if (isValidated) {
+        validatedBadge.classList.remove('hidden');
+      } else {
+        validatedBadge.classList.add('hidden');
+      }
+
+      document.getElementById('activeSvgContainer').innerHTML = item.svg;
+      document.getElementById('activeWordText').textContent = item.word;
+      document.getElementById('activeTranslationLt').textContent = `LT : ${item.translationLt}`;
+      document.getElementById('activePhoneticHint').textContent = `Repère : ${item.hint}`;
+
+      renderSyllables();
+      updateMicButtonUI();
+    }
+
+    function renderWordCardsGrid() {
+      const grid = document.getElementById('wordCardsGrid');
+      grid.innerHTML = '';
+
+      VOCABULARY_ITEMS.forEach((item, idx) => {
+        const isSelected = idx === state.selectedIndex;
+        const isValidated = state.validatedIds.includes(item.id);
+        const isPracticed = state.practicedIds.includes(item.id);
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-3.5 transition flex items-center gap-3 ${
+          isSelected
+            ? 'bg-diplomacy-50/70 border-diplomacy-500 ring-1 ring-diplomacy-500/30'
+            : 'bg-white border-slate-200 hover:border-slate-300'
+        }`;
+
+        const svgWrapper = document.createElement('button');
+        svgWrapper.type = 'button';
+        svgWrapper.className = 'w-14 h-14 rounded-xl bg-white border border-slate-100 flex items-center justify-center shrink-0 p-1.5 cursor-pointer';
+        svgWrapper.innerHTML = item.svg.replace('w-16 h-16', 'w-11 h-11');
+        svgWrapper.setAttribute('aria-label', `Sélectionner et écouter ${item.word}`);
+        svgWrapper.addEventListener('click', () => {
+          selectWordAndSpeak(idx);
+        });
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'flex-1 min-w-0 cursor-pointer';
+        infoDiv.addEventListener('click', () => {
+          selectWordAndSpeak(idx);
+        });
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center gap-2';
+
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'font-bold text-slate-900 text-base truncate';
+        wordSpan.textContent = item.word;
+        topRow.appendChild(wordSpan);
+
+        if (isValidated) {
+          const checkBadge = document.createElement('span');
+          checkBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+          checkBadge.textContent = '✓ Validé';
+          topRow.appendChild(checkBadge);
+        } else if (isPracticed) {
+          const seenBadge = document.createElement('span');
+          seenBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0';
+          seenBadge.textContent = 'Vu';
+          topRow.appendChild(seenBadge);
+        }
+
+        const syllablesLine = document.createElement('div');
+        syllablesLine.className = 'text-xs font-semibold text-diplomacy-700 mt-0.5 truncate';
+        syllablesLine.textContent = item.syllables.join(' · ');
+
+        const ltLine = document.createElement('div');
+        ltLine.className = 'text-xs text-amberGold-600 font-medium truncate';
+        ltLine.textContent = `LT : ${item.translationLt}`;
+
+        infoDiv.appendChild(topRow);
+        infoDiv.appendChild(syllablesLine);
+        infoDiv.appendChild(ltLine);
+
+        const listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'p-2.5 rounded-xl bg-diplomacy-600 hover:bg-diplomacy-700 active:bg-diplomacy-800 text-white shrink-0 transition cursor-pointer';
+        listenBtn.setAttribute('aria-label', `Écouter ${item.word}`);
+        listenBtn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+        `;
+        listenBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectWordAndSpeak(idx);
+        });
+
+        card.appendChild(svgWrapper);
+        card.appendChild(infoDiv);
+        card.appendChild(listenBtn);
+        grid.appendChild(card);
+      });
+    }
+
+    function selectWord(index) {
+      if (state.isListening && activeRecognition) {
+        try {
+          activeRecognition.stop();
+        } catch (err) {
+          // Ignorer
+        }
+        state.isListening = false;
+      }
+      state.selectedIndex = index;
+      state.activeSyllableIndex = null;
+      saveState();
+      renderActiveWord();
+      renderWordCardsGrid();
+
+      const item = VOCABULARY_ITEMS[index];
+      const alreadyOk = state.validatedIds.includes(item.id);
+      if (alreadyOk) {
+        setFeedback(
+          'success',
+          'Mot déjà validé',
+          `Vous avez déjà validé « ${item.word} » (${item.translationLt}). Vous pouvez réécouter ou passer au suivant.`
+        );
+      } else {
+        setFeedback(
+          'neutral',
+          `Mot sélectionné : ${item.word}`,
+          `Écoutez le mot ou ses syllabes (${item.syllables.join(' - ')}), puis répétez à voix haute.`
+        );
+      }
+    }
+
+    function selectWordAndSpeak(index) {
+      selectWord(index);
+      const item = VOCABULARY_ITEMS[index];
+      markPracticed(item.id);
+      renderWordCardsGrid();
+      speakFrench(item.spokenText);
+    }
+
+    // =========================================================================
+    // 6. ÉVÉNEMENTS ET INITIALISATION
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById('speedNormalBtn').addEventListener('click', () => {
+        state.slowMode = false;
+        saveState();
+        updateSpeedButtonsUI();
+      });
+
+      document.getElementById('speedSlowBtn').addEventListener('click', () => {
+        state.slowMode = true;
+        saveState();
+        updateSpeedButtonsUI();
+      });
+
+      document.getElementById('activeWordSpeakBtn').addEventListener('click', () => {
+        const item = VOCABULARY_ITEMS[state.selectedIndex];
+        markPracticed(item.id);
+        renderWordCardsGrid();
+        speakFrench(item.spokenText);
+      });
+
+      document.getElementById('listenWordIconBtn').addEventListener('click', () => {
+        const item = VOCABULARY_ITEMS[state.selectedIndex];
+        markPracticed(item.id);
+        renderWordCardsGrid();
+        speakFrench(item.spokenText);
+      });
+
+      document.getElementById('playAllSyllablesBtn').addEventListener('click', () => {
+        const item = VOCABULARY_ITEMS[state.selectedIndex];
+        playSyllablesSequentially(item);
+      });
+
+      document.getElementById('micRepeatBtn').addEventListener('click', startOrStopRepeatLoop);
+      document.getElementById('manualValidateBtn').addEventListener('click', handleManualValidation);
+
+      document.getElementById('prevWordBtn').addEventListener('click', () => {
+        const prevIdx = (state.selectedIndex - 1 + VOCABULARY_ITEMS.length) % VOCABULARY_ITEMS.length;
+        selectWord(prevIdx);
+      });
+
+      document.getElementById('nextWordBtn').addEventListener('click', () => {
+        const nextIdx = (state.selectedIndex + 1) % VOCABULARY_ITEMS.length;
+        selectWord(nextIdx);
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', resetProgress);
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          // Voix chargées dynamiquement sur certains navigateurs
+        };
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      updateSpeedButtonsUI();
+      updateProgressUI();
+      renderActiveWord();
+      renderWordCardsGrid();
+    });
+  </script>
+</body>
+</html>
